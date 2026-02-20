@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Debate Call Deck — Paid UA x AI</title>
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --panel:#111319;
+      --text:#e9e9ef;
+      --muted:#a7a8b3;
+      --line:#262834;
+      --accent:#ffffff;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --pad: 28px;
+      --max: 980px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 700px at 20% 10%, #151a26 0%, transparent 55%),
+                  radial-gradient(900px 500px at 90% 20%, #1a1430 0%, transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      font: 16px/1.45 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      overflow:hidden;
+    }
+    a{color:inherit}
+    .app{
+      height:100%;
+      display:grid;
+      grid-template-rows:auto 1fr auto;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      background: rgba(10,11,16,.65);
+      backdrop-filter: blur(10px);
+    }
+    .brand{
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+      min-width: 260px;
+    }
+    .brand b{font-weight:700; letter-spacing:.2px}
+    .brand span{color:var(--muted); font-size:13px}
+    .controls{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:9px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      transition: transform .06s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+      font-weight:600;
+      font-size:13px;
+    }
+    .btn:hover{background: rgba(255,255,255,.07); border-color:#34374a}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      background: rgba(255,255,255,.10);
+      border-color:#3a3e56;
+    }
+    .pill{
+      padding:8px 10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background: rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:13px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      white-space:nowrap;
+    }
+    .dot{
+      width:8px; height:8px; border-radius:999px;
+      background:#7a7d91;
+      display:inline-block;
+    }
+    .dot.live{background:#ffffff}
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      padding:2px 6px;
+      border:1px solid var(--line);
+      border-bottom-color:#3a3e56;
+      border-radius:8px;
+      color:var(--muted);
+      background: rgba(255,255,255,.03);
+    }
+
+    .stage{
+      position:relative;
+      display:grid;
+      place-items:center;
+      padding: 18px;
+    }
+    .slide{
+      width:min(var(--max), calc(100vw - 32px));
+      height:min(560px, calc(100vh - 170px));
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      display:grid;
+      grid-template-rows:auto 1fr;
+    }
+    .slidehead{
+      padding: 18px var(--pad);
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:16px;
+      background: rgba(0,0,0,.10);
+    }
+    .slidehead .meta{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width: 280px;
+    }
+    .title{
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: .2px;
+      margin:0;
+    }
+    .subtitle{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .progress{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      color:var(--muted);
+      font-size:13px;
+      white-space:nowrap;
+    }
+    .bar{
+      width: 160px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      overflow:hidden;
+    }
+    .bar > i{
+      display:block;
+      height:100%;
+      width:0%;
+      background: rgba(255,255,255,.55);
+    }
+    .body{
+      padding: 18px var(--pad) var(--pad);
+      overflow:auto;
+    }
+
+    .big{
+      font-size: 44px;
+      line-height:1.05;
+      font-weight:900;
+      margin: 6px 0 10px;
+      letter-spacing:-.6px;
+    }
+    .lead{
+      font-size:18px;
+      color:var(--muted);
+      max-width: 70ch;
+      margin: 0 0 16px;
+    }
+    .tagline{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 16px;
+    }
+    .chip{
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    ul{
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+    }
+    li{
+      margin: 10px 0;
+      color: var(--text);
+    }
+    li span{color:var(--muted)}
+    .cols{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .card{
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.12);
+      border-radius: 16px;
+      padding: 14px 14px;
+    }
+    .card b{display:block; margin-bottom:8px}
+    .muted{color:var(--muted)}
+    .divider{
+      height:1px;
+      background: var(--line);
+      margin: 14px 0;
+    }
+
+    .bottombar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:12px 16px;
+      border-top:1px solid var(--line);
+      background: rgba(10,11,16,.65);
+      backdrop-filter: blur(10px);
+    }
+    .nav{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .hint{
+      color:var(--muted);
+      font-size:13px;
+      white-space:nowrap;
+    }
+
+    .modal{
+      position:absolute;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 16px;
+    }
+    .modal.open{display:flex}
+    .modalbox{
+      width:min(820px, 100%);
+      background: rgba(17,19,25,.92);
+      border:1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modalbox header{
+      padding: 14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .modalbox header b{font-size:14px}
+    .modalbox main{
+      padding: 14px 16px 16px;
+      color: var(--muted);
+      font-size:14px;
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .pick{
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(255,255,255,.03);
+    }
+    .pick h3{
+      margin:0 0 8px;
+      color: var(--text);
+      font-size: 14px;
+      letter-spacing:.2px;
+    }
+
+    .voteRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 10px;
+    }
+    .voteStat{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 820px){
+      .cols{grid-template-columns: 1fr}
+      .brand{min-width:auto}
+      .progress .bar{display:none}
+      .big{font-size: 36px}
+      .slide{height:min(620px, calc(100vh - 170px))}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <b>Debate Call Deck</b>
+        <span>Paid UA × AI — mediator mode</span>
+      </div>
+
+      <div class="controls">
+        <div class="pill" title="Timer">
+          <span class="dot" id="timerDot"></span>
+          <span><span id="timerLabel">00:00</span></span>
+          <span class="kbd">T</span>
+        </div>
+        <button class="btn" id="btnTimerStart">Start</button>
+        <button class="btn" id="btnTimerPause">Pause</button>
+        <button class="btn" id="btnTimerReset">Reset</button>
+
+        <button class="btn primary" id="btnAssign">Assign sides</button>
+        <button class="btn" id="btnCheat">Mediator view</button>
+        <button class="btn" id="btnFullscreen">Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <section class="slide" aria-live="polite">
+        <div class="slidehead">
+          <div class="meta">
+            <h1 class="title" id="slideTitle"></h1>
+            <p class="subtitle" id="slideSubtitle"></p>
+          </div>
+          <div class="progress">
+            <span id="slideCount"></span>
+            <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+            <span class="kbd">←</span><span class="kbd">→</span>
+          </div>
+        </div>
+        <div class="body" id="slideBody"></div>
+      </section>
+
+      <div class="modal" id="assignModal" role="dialog" aria-modal="true" aria-labelledby="assignTitle">
+        <div class="modalbox">
+          <header>
+            <b id="assignTitle">Assign sides</b>
+            <button class="btn" id="btnCloseAssign">Close</button>
+          </header>
+          <main>
+            <div class="muted">Paste names (one per line). Then randomly assign FOR vs AGAINST.</div>
+            <div class="grid2">
+              <div class="pick">
+                <h3>Participants</h3>
+                <textarea id="namesInput" rows="10" style="width:100%; resize:vertical; padding:10px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--text)"></textarea>
+                <button class="btn primary" id="btnDoAssign">Randomly assign</button>
+              </div>
+              <div class="pick">
+                <h3>Result</h3>
+                <div class="card" style="margin-bottom:10px">
+                  <b>FOR</b>
+                  <div id="forList" class="muted">—</div>
+                </div>
+                <div class="card">
+                  <b>AGAINST</b>
+                  <div id="againstList" class="muted">—</div>
+                </div>
+                <div class="divider"></div>
+                <button class="btn" id="btnCopyAssignment">Copy to clipboard</button>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+
+      <div class="modal" id="cheatModal" role="dialog" aria-modal="true" aria-labelledby="cheatTitle">
+        <div class="modalbox">
+          <header>
+            <b id="cheatTitle">Mediator view</b>
+            <button class="btn" id="btnCloseCheat">Close</button>
+          </header>
+          <main id="cheatBody"></main>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottombar">
+      <div class="nav">
+        <button class="btn" id="btnPrev">Prev</button>
+        <button class="btn primary" id="btnNext">Next</button>
+        <button class="btn" id="btnJump">Jump to…</button>
+      </div>
+      <div class="hint">
+        Shortcuts: <span class="kbd">←</span>/<span class="kbd">→</span> slides · <span class="kbd">T</span> timer · <span class="kbd">F</span> fullscreen · <span class="kbd">J</span> jump
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slides = [
+      { title: "In 3 years, Paid UA managers will mostly be creative operators — AI will handle the rest.", subtitle: "Mediator deck",
+        body: `
+          <div class="big">Energy. Thinking. Identity.</div>
+          <p class="lead">Format: you assign sides, run a short prep, moderate structured arguments, then vote.</p>
+          <div class="tagline">
+            <span class="chip">Two sides</span>
+            <span class="chip">Short prep</span>
+            <span class="chip">Structured debate</span>
+            <span class="chip">Team vote</span>
+          </div>
+          <div class="divider"></div>
+          <div class="cols">
+            <div class="card">
+              <b>Suggested run-of-show</b>
+              <ul>
+                <li>1 min — framing + rules</li>
+                <li>3–5 min — prep in rooms/DM</li>
+                <li>4 min — opening statements (2 + 2)</li>
+                <li>6 min — cross-questions (3 + 3)</li>
+                <li>3 min — whole-room questions</li>
+                <li>2 min — closing + vote</li>
+              </ul>
+            </div>
+            <div class="card">
+              <b>Mediator cues</b>
+              <ul>
+                <li><span>Keep it concrete:</span> examples, workflows, outcomes</li>
+                <li><span>Enforce time:</span> use timer (T)</li>
+                <li><span>Clarify terms:</span> “creative operator”, “AI handles the rest”</li>
+                <li><span>Push tradeoffs:</span> speed vs control, scale vs fragility</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      { title: "Why This Topic?", subtitle: "Automation is accelerating; creative volume is exploding; media buying is becoming infrastructure.",
+        body: `
+          <div class="cols">
+            <div class="card">
+              <b>What’s changing</b>
+              <ul>
+                <li>Automation is accelerating</li>
+                <li>Creative volume is exploding</li>
+                <li>Media buying is becoming infrastructure</li>
+                <li>AI tools are reshaping workflows</li>
+              </ul>
+            </div>
+            <div class="card">
+              <b>Question</b>
+              <div class="big" style="font-size:32px; margin-top:6px">Are we evolving — or being replaced?</div>
+              <p class="lead">Debate the role shift: operator → strategist → creative systems builder.</p>
+            </div>
+          </div>
+        `
+      },
+      { title: "The Statement", subtitle: "Two sides. Short prep. Structured debate. Team vote.",
+        body: `
+          <div class="card">
+            <div class="big" style="font-size:34px; margin:4px 0 10px">
+              In 3 years, Paid UA managers will mostly be creative operators — AI will handle the rest.
+            </div>
+            <p class="lead">Define what “mostly” means (time allocation? impact? hiring profile?). Define “the rest” (bidding? targeting? structure? measurement?).</p>
+          </div>
+          <div class="divider"></div>
+          <div class="cols">
+            <div class="card">
+              <b>Rules</b>
+              <ul>
+                <li>No ad hominem, no “it depends” as a conclusion.</li>
+                <li>Use at least one example from real UA workflows.</li>
+                <li>Attack the strongest version of the other side.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <b>Deliverable</b>
+              <ul>
+                <li>Each side must propose what the “UA manager job description” looks like in 3 years.</li>
+                <li>Each side must name 2 tasks that disappear and 2 that become more important.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      { title: "Side A – FOR the Statement", subtitle: "AI will handle optimization. Humans will focus on creative systems.",
+        body: `
+          <div class="card">
+            <b>Core thesis</b>
+            <ul>
+              <li>Optimization is automated</li>
+              <li>Targeting is broad</li>
+              <li>Creative drives variance</li>
+            </ul>
+          </div>
+          <div class="divider"></div>
+          <div class="cols">
+            <div class="card">
+              <b>What “creative operator” means here</b>
+              <ul>
+                <li>Runs high-volume testing systems (briefs → variants → learnings)</li>
+                <li>Builds modular creative frameworks per audience / JTBD</li>
+                <li>Translates insights into production and iteration loops</li>
+              </ul>
+            </div>
+            <div class="card">
+              <b>What AI “handles”</b>
+              <ul>
+                <li>Bidding / budget pacing</li>
+                <li>Placement / format optimization</li>
+                <li>Auto-targeting / broad discovery</li>
+                <li>Attribution diagnostics (assisted)</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      { title: "Side B – AGAINST the Statement", subtitle: "AI supports — but does not replace — human UA strategy.",
+        body: `
+          <div class="card">
+            <b>Core thesis</b>
+            <ul>
+              <li>AI optimizes inputs, not businesses</li>
+              <li>Strategy, structure, and scaling logic remain human</li>
+              <li>Over-automation is fragile</li>
+            </ul>
+          </div>
+          <div class="divider"></div>
+          <div class="cols">
+            <div class="card">
+              <b>Where humans still matter</b>
+              <ul>
+                <li>Budget allocation across channels + constraints</li>
+                <li>Measurement design (incrementality, MMM, SKAN strategy)</li>
+                <li>Market sequencing + creative-market fit</li>
+                <li>Risk management (fraud, saturation, compliance)</li>
+              </ul>
+            </div>
+            <div class="card">
+              <b>What “fragility” looks like</b>
+              <ul>
+                <li>Black-box learning + delayed feedback loops</li>
+                <li>Blind scaling into low-quality supply</li>
+                <li>Creative spam without business understanding</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      { title: "Questions to Side A (FOR)", subtitle: "Push on edge, commoditization, PMF, org design, and levers.",
+        body: `
+          <ul>
+            <li>If AI handles optimization, what is the real human edge?</li>
+            <li>If everyone uses AI creative tools, how do we avoid commoditization?</li>
+            <li>Would you trust AI to scale an app from 0 to PMF?</li>
+            <li>Should agencies reduce headcount if AI replaces optimization?</li>
+            <li>Is creative truly the main lever — or just the most visible one?</li>
+          </ul>
+          <div class="divider"></div>
+          <div class="card">
+            <b>Mediator follow-ups</b>
+            <ul>
+              <li><span>Force specificity:</span> “Name 3 tasks you’d remove from the role.”</li>
+              <li><span>Ask for boundaries:</span> “Which decisions must remain human?”</li>
+              <li><span>Define success:</span> “What KPI proves your point?”</li>
+            </ul>
+          </div>
+        `
+      },
+      { title: "Questions to Side B (AGAINST)", subtitle: "Push on what remains uniquely human and what disappears first.",
+        body: `
+          <ul>
+            <li>What exactly are humans still doing that AI cannot already partially do?</li>
+            <li>If targeting and bidding are automated, where is measurable human impact?</li>
+            <li>Which UA tasks disappear first as AI improves?</li>
+            <li>Are we defending necessity — or resisting change?</li>
+            <li>If creative volume drives growth, shouldn’t UA managers already shift roles?</li>
+          </ul>
+          <div class="divider"></div>
+          <div class="card">
+            <b>Mediator follow-ups</b>
+            <ul>
+              <li><span>Quantify:</span> “What % of impact comes from structure vs creative vs measurement?”</li>
+              <li><span>Reality test:</span> “Show a case where automation failed without humans.”</li>
+              <li><span>Hiring lens:</span> “What would you hire for first?”</li>
+            </ul>
+          </div>
+        `
+      },
+      { title: "Whole-Room Questions", subtitle: "Bring the room into tradeoffs and hiring decisions.",
+        body: `
+          <ul>
+            <li>If you had to hire today: creative strategist or media buyer?</li>
+            <li>In 2026, which skill pays more? Optimization or creative systems?</li>
+            <li>If we cut 30% of UA tasks — what disappears first?</li>
+          </ul>
+          <div class="divider"></div>
+          <div class="cols">
+            <div class="card">
+              <b>Optional: quick hands poll</b>
+              <ul>
+                <li>Raise hand: “creative-first hire”</li>
+                <li>Raise hand: “strategy/measurement-first hire”</li>
+              </ul>
+            </div>
+            <div class="card">
+              <b>Optional: lightning round</b>
+              <ul>
+                <li>Each person: 10 seconds — “the one task I’d automate tomorrow”</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      { title: "Commercial Implications", subtitle: "What changes in hiring, margins, and differentiation?",
+        body: `
+          <div class="cols">
+            <div class="card">
+              <b>If the statement is true</b>
+              <ul>
+                <li>Hiring profiles change</li>
+                <li>Agency margins shift</li>
+                <li>Creative production becomes core infrastructure</li>
+                <li>Distribution access becomes even more critical</li>
+              </ul>
+            </div>
+            <div class="card">
+              <b>If false</b>
+              <ul>
+                <li>Strategy becomes premium</li>
+                <li>AI becomes augmentation</li>
+                <li>Senior thinking becomes the differentiator</li>
+              </ul>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="card">
+            <b>Mediator prompt</b>
+            <p class="muted" style="margin:0">“What would we change in our org chart, pricing, and deliverables if we truly believed one side?”</p>
+          </div>
+        `
+      },
+      { title: "Vote", subtitle: "Who believes the statement is true? Who disagrees? Why?",
+        body: `
+          <div class="card">
+            <b>Cast vote</b>
+            <div class="voteRow">
+              <button class="btn primary" id="voteFor">TRUE (FOR)</button>
+              <button class="btn primary" id="voteAgainst">FALSE (AGAINST)</button>
+              <button class="btn" id="voteReset">Reset</button>
+            </div>
+            <div class="voteStat" id="voteStat">No votes yet.</div>
+          </div>
+          <div class="divider"></div>
+          <div class="cols">
+            <div class="card">
+              <b>Close-out prompt</b>
+              <ul>
+                <li>One sentence: “I changed my mind because…”</li>
+                <li>One action: “Next quarter we should…”</li>
+              </ul>
+            </div>
+            <div class="card">
+              <b>Optional output</b>
+              <ul>
+                <li>Create a shared note: “Top 5 tasks that move to AI”</li>
+                <li>And: “Top 5 tasks that become premium human work”</li>
+              </ul>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let idx = 0;
+
+    const slideTitle = document.getElementById('slideTitle');
+    const slideSubtitle = document.getElementById('slideSubtitle');
+    const slideBody = document.getElementById('slideBody');
+    const slideCount = document.getElementById('slideCount');
+    const barFill = document.getElementById('barFill');
+
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnJump = document.getElementById('btnJump');
+
+    const btnFullscreen = document.getElementById('btnFullscreen');
+
+    const timerLabel = document.getElementById('timerLabel');
+    const timerDot = document.getElementById('timerDot');
+    const btnTimerStart = document.getElementById('btnTimerStart');
+    const btnTimerPause = document.getElementById('btnTimerPause');
+    const btnTimerReset = document.getElementById('btnTimerReset');
+
+    let timerRunning = false;
+    let timerSec = 0;
+    let timerHandle = null;
+
+    const assignModal = document.getElementById('assignModal');
+    const cheatModal = document.getElementById('cheatModal');
+
+    const btnAssign = document.getElementById('btnAssign');
+    const btnCloseAssign = document.getElementById('btnCloseAssign');
+    const btnDoAssign = document.getElementById('btnDoAssign');
+    const btnCopyAssignment = document.getElementById('btnCopyAssignment');
+    const namesInput = document.getElementById('namesInput');
+    const forList = document.getElementById('forList');
+    const againstList = document.getElementById('againstList');
+
+    const btnCheat = document.getElementById('btnCheat');
+    const btnCloseCheat = document.getElementById('btnCloseCheat');
+    const cheatBody = document.getElementById('cheatBody');
+
+    let votesFor = 0;
+    let votesAgainst = 0;
+
+    function render(){
+      const s = slides[idx];
+      slideTitle.textContent = s.title;
+      slideSubtitle.textContent = s.subtitle || '';
+      slideBody.innerHTML = s.body;
+
+      slideCount.textContent = `Slide ${idx+1} / ${slides.length}`;
+      const pct = ((idx+1)/slides.length)*100;
+      barFill.style.width = `${pct}%`;
+
+      btnPrev.disabled = idx === 0;
+      btnNext.disabled = idx === slides.length-1;
+      btnPrev.style.opacity = btnPrev.disabled ? .5 : 1;
+      btnNext.style.opacity = btnNext.disabled ? .5 : 1;
+
+      const voteForBtn = document.getElementById('voteFor');
+      const voteAgainstBtn = document.getElementById('voteAgainst');
+      const voteResetBtn = document.getElementById('voteReset');
+      const voteStat = document.getElementById('voteStat');
+
+      if (voteStat){
+        const updateVoteStat = () => {
+          const total = votesFor + votesAgainst;
+          if (total === 0) {
+            voteStat.textContent = "No votes yet.";
+          } else {
+            const pFor = Math.round((votesFor/total)*100);
+            const pAgainst = 100 - pFor;
+            voteStat.textContent = `FOR: ${votesFor} (${pFor}%) · AGAINST: ${votesAgainst} (${pAgainst}%) · Total: ${total}`;
+          }
+        };
+        updateVoteStat();
+        voteForBtn.onclick = () => { votesFor++; updateVoteStat(); };
+        voteAgainstBtn.onclick = () => { votesAgainst++; updateVoteStat(); };
+        voteResetBtn.onclick = () => { votesFor = 0; votesAgainst = 0; updateVoteStat(); };
+      }
+    }
+
+    function next(){ if (idx < slides.length-1){ idx++; render(); } }
+    function prev(){ if (idx > 0){ idx--; render(); } }
+
+    function jump(){
+      const input = prompt(`Jump to slide (1-${slides.length}):`, String(idx+1));
+      if (!input) return;
+      const n = Number(input);
+      if (!Number.isFinite(n) || n < 1 || n > slides.length) return;
+      idx = n-1;
+      render();
+    }
+
+    function fmt(sec){
+      const m = Math.floor(sec/60);
+      const s = sec % 60;
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    function setTimerUI(){
+      timerLabel.textContent = fmt(timerSec);
+      timerDot.classList.toggle('live', timerRunning);
+    }
+    function startTimer(){
+      if (timerRunning) return;
+      timerRunning = true;
+      setTimerUI();
+      timerHandle = setInterval(() => { timerSec++; setTimerUI(); }, 1000);
+    }
+    function pauseTimer(){
+      timerRunning = false;
+      setTimerUI();
+      if (timerHandle) clearInterval(timerHandle);
+      timerHandle = null;
+    }
+    function resetTimer(){ timerSec = 0; setTimerUI(); }
+    function toggleTimer(){ timerRunning ? pauseTimer() : startTimer(); }
+
+    async function toggleFullscreen(){
+      const el = document.documentElement;
+      if (!document.fullscreenElement){
+        try { await el.requestFullscreen(); } catch(e){}
+      } else {
+        try { await document.exitFullscreen(); } catch(e){}
+      }
+    }
+
+    function openAssign(){ assignModal.classList.add('open'); namesInput.focus(); }
+    function closeAssign(){ assignModal.classList.remove('open'); }
+    function shuffle(arr){
+      for (let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    function doAssign(){
+      const names = namesInput.value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (names.length < 2){ forList.textContent = "—"; againstList.textContent = "—"; return; }
+      shuffle(names);
+      const mid = Math.ceil(names.length / 2);
+      const a = names.slice(0, mid);
+      const b = names.slice(mid);
+      forList.innerHTML = a.map(n => `• ${escapeHtml(n)}`).join('<br>');
+      againstList.innerHTML = b.map(n => `• ${escapeHtml(n)}`).join('<br>');
+    }
+    function escapeHtml(str){
+      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+    }
+    async function copyAssignment(){
+      const forTxt = forList.textContent.trim() === "—" ? "" : forList.textContent.replaceAll('•','-');
+      const againstTxt = againstList.textContent.trim() === "—" ? "" : againstList.textContent.replaceAll('•','-');
+      const text =
+`Debate sides — "In 3 years, Paid UA managers will mostly be creative operators — AI will handle the rest."
+
+FOR:
+${forTxt || "- (not assigned)"}
+
+AGAINST:
+${againstTxt || "- (not assigned)"}`;
+      try{
+        await navigator.clipboard.writeText(text);
+        btnCopyAssignment.textContent = "Copied";
+        setTimeout(() => btnCopyAssignment.textContent = "Copy to clipboard", 900);
+      }catch(e){ alert("Clipboard not available. Select and copy manually."); }
+    }
+
+    function openCheat(){
+      cheatBody.innerHTML = `
+        <div class="card">
+          <b>Definitions to force early</b>
+          <ul>
+            <li><span>“Mostly”</span> = time spent? impact on outcomes? hiring profile?</li>
+            <li><span>“Creative operator”</span> = producing assets or running creative systems?</li>
+            <li><span>“AI handles the rest”</span> = what exactly disappears?</li>
+          </ul>
+        </div>
+        <div class="divider"></div>
+        <div class="cols">
+          <div class="card">
+            <b>Time-box script</b>
+            <ul>
+              <li>Openings: 2:00 each</li>
+              <li>Cross: 3:00 each</li>
+              <li>Whole room: 3:00 total</li>
+              <li>Close: 1:00 each</li>
+            </ul>
+          </div>
+          <div class="card">
+            <b>High-leverage mediator lines</b>
+            <ul>
+              <li>“Name the decision you’d never automate.”</li>
+              <li>“What breaks first if you’re wrong?”</li>
+              <li>“Give one example where this is already true.”</li>
+              <li>“What would you hire for in 2026?”</li>
+            </ul>
+          </div>
+        </div>
+      `;
+      cheatModal.classList.add('open');
+    }
+    function closeCheat(){ cheatModal.classList.remove('open'); }
+
+    btnPrev.addEventListener('click', prev);
+    btnNext.addEventListener('click', next);
+    btnJump.addEventListener('click', jump);
+
+    btnTimerStart.addEventListener('click', startTimer);
+    btnTimerPause.addEventListener('click', pauseTimer);
+    btnTimerReset.addEventListener('click', resetTimer);
+
+    btnFullscreen.addEventListener('click', toggleFullscreen);
+
+    btnAssign.addEventListener('click', openAssign);
+    btnCloseAssign.addEventListener('click', closeAssign);
+    assignModal.addEventListener('click', (e) => { if (e.target === assignModal) closeAssign(); });
+    btnDoAssign.addEventListener('click', doAssign);
+    btnCopyAssignment.addEventListener('click', copyAssignment);
+
+    btnCheat.addEventListener('click', openCheat);
+    btnCloseCheat.addEventListener('click', closeCheat);
+    cheatModal.addEventListener('click', (e) => { if (e.target === cheatModal) closeCheat(); });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'textarea' || tag === 'input') return;
+
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
+      if (e.key.toLowerCase() === 'j') jump();
+      if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      if (e.key.toLowerCase() === 't') toggleTimer();
+      if (e.key === 'Escape'){ closeAssign(); closeCheat(); }
+    });
+
+    setTimerUI();
+    render();
+  </script>
+</body>
+</html>
